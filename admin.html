@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Global EPIN — Admin Panel (8% Marketplace)</title>
+<style>
+  :root {
+    --bg: #050814;
+    --bg-2: #0a1024;
+    --card: rgba(13, 22, 46, 0.94);
+    --card-2: rgba(21, 35, 70, 0.98);
+    --border: rgba(56, 189, 248, 0.25);
+    --text: #f6f9ff;
+    --muted: #98abc9;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --pink: #ec4899;
+    --green: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 10% 8%, rgba(34, 211, 238, 0.16), transparent 36%),
+      radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.22), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 18px 50px; }
+  .topbar {
+    background: rgba(5, 8, 20, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 70;
+  }
+  .topbar-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 13px 0; flex-wrap: wrap;
+  }
+  .brand { font-weight: 900; font-size: 1.1rem; }
+  .brand span.grad {
+    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .pill-btn {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 8px 13px; border-radius: 11px; font-size: 0.84rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill-btn.primary {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border: none; color: #fff;
+  }
+  .pill-btn.danger {
+    background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+  }
+  .login-wrap {
+    min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+    padding: 28px; width: 100%; max-width: 410px;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 20px 0;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+  }
+  .stat-card small { color: var(--muted); font-size: 0.78rem; display: block; }
+  .stat-card strong { font-size: 1.45rem; margin-top: 4px; display: block; color: var(--cyan); }
+  .stat-card.profit strong { color: #34d399; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; font-size: 0.9rem;
+  }
+  .calc-box {
+    background: rgba(34, 211, 238, 0.08);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+  }
+  .calc-box div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .calc-box div:last-child { margin-bottom: 0; font-weight: 700; color: #34d399; }
+  .list-item {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 13px;
+    padding: 13px; margin-bottom: 11px; font-size: 0.85rem;
+  }
+  .prod-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .prod-thumb { width: 64px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; }
+  .btn-no { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">GLOBAL <span class="grad">EPIN</span> · ADMIN PANEL</div>
+    <div id="adminTopActions" style="display:none;gap:8px;">
+      <button class="pill-btn" onclick="refreshAdmin()">Yenilə</button>
+      <button class="pill-btn danger" onclick="logoutAdmin()">Çıxış</button>
+    </div>
+  </div>
+</header>
+
+<div class="login-wrap" id="loginGate">
+  <form class="login-card" onsubmit="loginAdmin(event)">
+    <h1 style="margin-bottom:6px;">Admin Girişi</h1>
+    <p style="color:var(--muted);font-size:0.86rem;margin-bottom:16px;">Məhsulları və 8% komissiya hesabını idarə edin.</p>
+    <div class="field">
+      <label>İstifadəçi adı</label>
+      <input type="text" id="adminUser" value="Admin19" required />
+    </div>
+    <div class="field">
+      <label>Şifrə</label>
+      <input type="password" id="adminPass" value="epin2026" required />
+    </div>
+    <button type="submit" class="pill-btn primary" style="width:100%;justify-content:center;">Daxil ol</button>
+  </form>
+</div>
+
+<main class="container" id="adminDashboard" style="display:none;">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <small>Aktiv Məhsul Sayı</small>
+      <strong id="stProdCount">0</strong>
+    </div>
+    <div class="stat-card profit">
+      <small>8% Komissiya Gəliri (Satış üzrə)</small>
+      <strong id="stCommissionTotal">0.00 ₼</strong>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <section class="panel">
+      <h2 style="margin-bottom:14px;">Yeni Oyun Məhsulu Əlavə Et</h2>
+      <form onsubmit="addProduct(event)">
+        <div class="field">
+          <label>Məhsul / Paket adı</label>
+          <input type="text" id="pName" placeholder="Məsələn: PUBG Mobile 660 UC" required />
+        </div>
+        <div class="field">
+          <label>Kateqoriya / Oyun</label>
+          <select id="pCat">
+            <option value="PUBG Mobile">PUBG Mobile</option>
+            <option value="Mobile">Mobil</option>
+            <option value="PC">PC</option>
+            <option value="Gift">Hədiyyə Kartı</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Satıcı Qiyməti (₼) — Satıcıya çatacaq məbləğ</label>
+          <input type="number" id="pSellerPrice" min="0.1" step="0.01" placeholder="10.00" oninput="updateCommissionPreview()" required />
+        </div>
+
+        <div class="calc-box">
+          <div><span>Satıcıya çatacaq məbləğ:</span><strong id="calcSeller">0.00 ₼</strong></div>
+          <div><span>Alıcıdan tutulacaq 8% komissiya:</span><strong id="calcFee">0.00 ₼</strong></div>
+          <div><span>Alıcıya görünəcək yekun qiymət:</span><strong id="calcBuyer">0.00 ₼</strong></div>
+          <div><span>Sənə qalacaq xeyir (8%):</span><strong id="calcProfit">0.00 ₼</strong></div>
+        </div>
+
+        <div class="field">
+          <label>Satıcı / Məhsul Təsviri</label>
+          <textarea id="pDesc" rows="2" placeholder="Region, çatdırılma vaxtı, hesab/kod şərtləri..."></textarea>
+        </div>
+        <div class="field">
+          <label>Şəkil URL-i (məsləhət görülür)</label>
+          <input type="text" id="pImgUrl" placeholder="https://... (şəkil linki)" />
+        </div>
+        <div class="field">
+          <label>Və ya kiçik şəkil faylı seç (maks. 400 KB)</label>
+          <input type="file" id="pImgFile" accept="image/*" />
+        </div>
+        <button type="submit" class="pill-btn primary" style="width:100%;justify-content:center;">Məhsulu Yadda Saxla</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-bottom:14px;">Mövcud Məhsullar</h2>
+      <div id="adminProductsList"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const STORAGE_KEY = "global_epin_v3";
+const ADMIN_AUTH_KEY = "global_epin_admin_auth_v3";
+const COMMISSION_RATE = 0.08;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        products: Array.isArray(p.products) ? p.products : [],
+        orders: Array.isArray(p.orders) ? p.orders : []
+      };
+    }
+  } catch (e) {
+    alert("Yaddaş oxunarkən xəta baş verdi: " + e.message);
+  }
+  return { products: [], orders: [] };
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    alert("Yadda saxlama alınmadı (brauzer yaddaşı dolub və ya şəkil çox böyükdür). Şəkil URL-i istifadə edin.");
+    return false;
+  }
+}
+
+function updateCommissionPreview() {
+  const seller = parseFloat(document.getElementById("pSellerPrice").value) || 0;
+  const fee = +(seller * COMMISSION_RATE).toFixed(2);
+  const buyer = +(seller + fee).toFixed(2);
+  document.getElementById("calcSeller").textContent = seller.toFixed(2) + " ₼";
+  document.getElementById("calcFee").textContent = fee.toFixed(2) + " ₼";
+  document.getElementById("calcBuyer").textContent = buyer.toFixed(2) + " ₼";
+  document.getElementById("calcProfit").textContent = fee.toFixed(2) + " ₼";
+}
+
+function readFileSmall(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 400 * 1024) {
+      return reject(new Error("Şəkil 400 KB-dan böyükdür. Zəhmət olmasa şəkil linki (URL) yazın."));
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Şəkil oxuna bilmədi."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addProduct(e) {
+  e.preventDefault();
+  const name = document.getElementById("pName").value.trim();
+  const cat = document.getElementById("pCat").value;
+  const sellerPrice = parseFloat(document.getElementById("pSellerPrice").value);
+  const desc = document.getElementById("pDesc").value.trim();
+  const url = document.getElementById("pImgUrl").value.trim();
+  const file = document.getElementById("pImgFile").files[0];
+
+  if (!name || isNaN(sellerPrice) || sellerPrice <= 0) {
+    alert("Məhsul adını və düzgün qiyməti daxil et.");
+    return;
+  }
+
+  let image = url || "";
+  if (file) {
+    try {
+      image = await readFileSmall(file);
+    } catch (err) {
+      alert(err.message);
+      return;
+    }
+  }
+
+  const fee = +(sellerPrice * COMMISSION_RATE).toFixed(2);
+  const buyerPrice = +(sellerPrice + fee).toFixed(2);
+
+  state.products.unshift({
+    id: "PRD-" + Date.now(),
+    name,
+    cat,
+    sellerPrice,
+    commissionFee: fee,
+    buyerPrice,
+    desc,
+    image
+  });
+
+  if (saveState()) {
+    e.target.reset();
+    updateCommissionPreview();
+    renderAllAdmin();
+    alert("Məhsul əlavə olundu!");
+  }
+}
+
+function deleteProduct(id) {
+  state.products = state.products.filter(p => String(p.id) !== String(id));
+  if (saveState()) {
+    renderAllAdmin();
+  }
+}
+
+function renderAllAdmin() {
+  document.getElementById("stProdCount").textContent = state.products.length;
+  const totalFee = state.products.reduce((acc, p) => acc + (Number(p.commissionFee) || 0), 0);
+  document.getElementById("stCommissionTotal").textContent = totalFee.toFixed(2) + " ₼";
+
+  const box = document.getElementById("adminProductsList");
+  if (!state.products.length) {
+    box.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">Hələ məhsul əlavə olunmayıb.</p>`;
+    return;
+  }
+
+  box.innerHTML = state.products.map(p => `
+    <div class="list-item prod-row">
+      <div style="display:flex;align-items:center;gap:12px;">
+        ${p.image ? `<img src="${p.image}" alt="${p.name}" class="prod-thumb" />` : ""}
+        <div>
+          <strong>${p.name}</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">
+            ${p.cat} · Satıcı: <strong>${Number(p.sellerPrice).toFixed(2)} ₼</strong> · Alıcı: <strong>${Number(p.buyerPrice).toFixed(2)} ₼</strong> · 8% Xeyir: <span style="color:#34d399;">+${Number(p.commissionFee).toFixed(2)} ₼</span>
+          </div>
+          ${p.desc ? `<div style="color:var(--muted);font-size:0.76rem;margin-top:3px;">${p.desc}</div>` : ""}
+        </div>
+      </div>
+      <button class="btn-sm btn-no" onclick="deleteProduct('${p.id}')">Sil</button>
+    </div>
+  `).join("");
+}
+
+function loginAdmin(e) {
+  e.preventDefault();
+  const u = document.getElementById("adminUser").value.trim();
+  const p = document.getElementById("adminPass").value;
+  if (u === "Admin19" && p === "epin2026") {
+    sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+    checkAdminSession();
+  } else {
+    alert("İstifadəçi adı və ya şifrə yanlışdır!");
+  }
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem(ADMIN_AUTH_KEY);
+  checkAdminSession();
+}
+
+function refreshAdmin() {
+  state = loadState();
+  renderAllAdmin();
+}
+
+function checkAdminSession() {
+  const authed = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+  document.getElementById("loginGate").style.display = authed ? "none" : "flex";
+  document.getElementById("adminDashboard").style.display = authed ? "block" : "none";
+  document.getElementById("adminTopActions").style.display = authed ? "flex" : "none";
+  if (authed) {
+    state = loadState();
+    updateCommissionPreview();
+    renderAllAdmin();
+  }
+}
+
+checkAdminSession();
+</script>
+</body>
+</html>
